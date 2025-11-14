@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHRDC 3D Printing Order System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <img src="shrdc_logo.png" alt="SHRDC Logo" />
+      <div>
+        <span class="nav-eyebrow">Selangor Human Resource Development Centre</span>
+        <h1>3D Printing Order System</h1>
+      </div>
+    </div>
+    <nav class="nav-right">
+      <a href="#home" class="active">Home</a>
+      <a href="#order">Submit Order</a>
+      <a href="#orders">Order Status</a>
+    </nav>
+  </header>
+
+  <main id="home">
+    <section class="intro container">
+      <div class="intro-content">
+        <h2>Accelerate Your Ideas with SHRDC 3D Printing</h2>
+        <p>Upload your 3D models, set the requirements, and we’ll craft them into reality. Track every submission with a modern, responsive interface tailored for SHRDC talents.</p>
+        <div class="intro-pills">
+          <span>Industrial-grade printers</span>
+          <span>Fast turnaround</span>
+          <span>Material guidance</span>
+        </div>
+      </div>
+      <div class="intro-cards">
+        <article class="glass-card">
+          <h3>File Requirements</h3>
+          <p>Supported formats: <strong>.stl</strong>, <strong>.gcode</strong>. Ensure your files are watertight and scaled to final size.</p>
+        </article>
+        <article class="glass-card">
+          <h3>Design Review</h3>
+          <p>Our engineers validate every submission and will reach out if clarifications are needed.</p>
+        </article>
+        
+      </div>
+    </section>
+
+    <section class="workspace container" id="order">
+      <div class="form-shell glass-panel">
+        <div class="form-headline">
+          <div>
+            <h2>Submit Your Printing Request</h2>
+            <p>Provide project details and attach your model files to begin production.</p>
+          </div>
+          <button class="ghost-chip" id="downloadTemplate">Download Checklist</button>
+        </div>
+
+        <form id="orderForm" novalidate>
+          <div class="form-grid">
+            <label>
+              Full Name
+              <input type="text" id="username" placeholder="e.g. Ahmad" required />
+            </label>
+            <label>
+              Email
+              <input type="email" id="email" placeholder="name@shrdc.my" />
+            </label>
+            <label>
+              Material Preference
+              <select id="material">
+                <option value="">Select material (optional)</option>
+                <option value="PLA">PLA &mdash; Rapid prototyping</option>
+                <option value="ABS">ABS &mdash; Durable & heat resistant</option>
+                <option value="PETG">PETG &mdash; Strong & flexible</option>
+              </select>
+            </label>
+            <label class="full">
+              Project Details
+              <textarea id="remarks" rows="4" placeholder="Color, infill, layer height, deadlines, etc."></textarea>
+            </label>
+          </div>
+
+          <div class="upload-block">
+            <div class="upload-label">
+              <h3>Upload Files</h3>
+              <p>Drag & drop or browse your files. You can add multiple files per submission.</p>
+            </div>
+            <div id="dropZone" class="file-upload-label" role="button" tabindex="0">
+              <span class="file-upload-icon">📁</span>
+              <span>Drop files here or <span class="highlight">browse</span> .stl / .gcode</span>
+              <input type="file" id="fileInput" accept=".stl,.STL,.gcode,.GCODE" multiple hidden />
+            </div>
+            <div id="fileList" class="selected-files"></div>
+          </div>
+
+          <div class="form-footer">
+            <span id="formFeedback" class="form-feedback" role="alert"></span>
+            <button type="submit" class="submit-btn">
+              <span id="submitText">Submit Order</span>
+              <span id="loadingText" class="loading-text">
+                <span class="loading"></span>
+                Processing...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="history container" id="orders">
+      <div class="stats-dashboard">
+        <div class="stat-card">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-value" id="statPending">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card stat-progress">
+          <div class="stat-value" id="statProgress">0</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card stat-completed">
+          <div class="stat-value" id="statCompleted">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+
+      <div class="history-header">
+        <div>
+          <h2>Recent Orders</h2>
+          <p>Track submissions in real time. Filter by user or search remarks.</p>
+        </div>
+        <div class="history-actions">
+          <button class="ghost-chip" id="exportCSV">📥 Export CSV</button>
+        </div>
+      </div>
+
+      <div class="history-filters-wrapper">
+        <div class="history-filters">
+          <select id="filterUser">
+            <option value="all">All Users</option>
+          </select>
+          <select id="filterStatus">
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="in-progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+          <input type="search" id="searchInput" placeholder="Search filenames or remarks" />
+        </div>
+      </div>
+
+      <div class="history-table glass-panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Files</th>
+              <th>User</th>
+              <th>Remarks</th>
+              <th>Submitted</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+        <div id="emptyState" class="history-empty">No orders yet. Submit your first order above!</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order Details Modal -->
+  <div id="orderModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Order Details</h2>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer>
+    © 2025 Selangor Human Resource Development Centre (SHRDC). All rights reserved.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
